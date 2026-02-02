@@ -1,63 +1,206 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+
+interface FormData {
+  inadimplentes: string;
+  plano: string;
+  wellhub: string;
+  totalpass: string;
+}
+
+interface FormErrors {
+  inadimplentes?: string;
+  plano?: string;
+  wellhub?: string;
+  totalpass?: string;
+}
 
 export default function Home() {
+  const [formData, setFormData] = useState<FormData>({
+    inadimplentes: "",
+    plano: "",
+    wellhub: "",
+    totalpass: "",
+  });
+
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const validateNumberField = (value: string): string | undefined => {
+    const numValue = Number(value);
+    if (value === "" || isNaN(numValue) || numValue < 0) {
+      return "Deve ser um número maior ou igual a zero";
+    }
+    return undefined;
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
+
+    newErrors.inadimplentes = validateNumberField(formData.inadimplentes);
+    newErrors.plano = validateNumberField(formData.plano);
+    newErrors.wellhub = validateNumberField(formData.wellhub);
+    newErrors.totalpass = validateNumberField(formData.totalpass);
+
+    setErrors(newErrors);
+    return !Object.values(newErrors).some(error => error !== undefined);
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (validateForm()) {
+      setIsSubmitted(true);
+      console.log("Formulário enviado com sucesso:", formData);
+
+      // Resetar formulário após 3 segundos
+      setTimeout(() => {
+        setFormData({
+          inadimplentes: "",
+          plano: "",
+          wellhub: "",
+          totalpass: "",
+        });
+        setIsSubmitted(false);
+        setErrors({});
+      }, 3000);
+    }
+  };
+
+  const handleChange = (field: keyof FormData, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    // Validar campo em tempo real
+    const error = validateNumberField(value);
+    setErrors(prev => ({ ...prev, [field]: error }));
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+      <main className="w-full max-w-2xl">
+        <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+          <div className="mb-8">
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+              Inspire Forms
+            </h1>
+            <p className="text-gray-600">
+              Preencha todos os campos com números maiores ou iguais a zero
+            </p>
+          </div>
+
+          {isSubmitted && (
+            <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+              <p className="text-green-800 font-medium">
+                ✓ Formulário enviado com sucesso!
+              </p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* INADIMPLENTES */}
+            <div>
+              <label
+                htmlFor="inadimplentes"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                INADIMPLENTES
+              </label>
+              <input
+                type="number"
+                id="inadimplentes"
+                value={formData.inadimplentes}
+                onChange={(e) => handleChange("inadimplentes", e.target.value)}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-black ${
+                  errors.inadimplentes
+                    ? "border-red-500 bg-red-50"
+                    : "border-gray-300"
+                }`}
+              />
+              {errors.inadimplentes && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.inadimplentes}
+                </p>
+              )}
+            </div>
+
+            {/* PLANO */}
+            <div>
+              <label
+                htmlFor="plano"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                PLANO
+              </label>
+              <input
+                type="number"
+                id="plano"
+                value={formData.plano}
+                onChange={(e) => handleChange("plano", e.target.value)}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-black ${
+                  errors.plano ? "border-red-500 bg-red-50" : "border-gray-300"
+                }`}
+              />
+              {errors.plano && (
+                <p className="mt-1 text-sm text-red-600">{errors.plano}</p>
+              )}
+            </div>
+
+            {/* WELLHUB */}
+            <div>
+              <label
+                htmlFor="wellhub"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                WELLHUB
+              </label>
+              <input
+                type="number"
+                id="wellhub"
+                value={formData.wellhub}
+                onChange={(e) => handleChange("wellhub", e.target.value)}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-black ${
+                  errors.wellhub
+                    ? "border-red-500 bg-red-50"
+                    : "border-gray-300"
+                }`}
+              />
+              {errors.wellhub && (
+                <p className="mt-1 text-sm text-red-600">{errors.wellhub}</p>
+              )}
+            </div>
+
+            {/* TOTALPASS */}
+            <div>
+              <label
+                htmlFor="totalpass"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                TOTALPASS
+              </label>
+              <input
+                type="number"
+                id="totalpass"
+                value={formData.totalpass}
+                onChange={(e) => handleChange("totalpass", e.target.value)}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-black ${
+                  errors.totalpass
+                    ? "border-red-500 bg-red-50"
+                    : "border-gray-300"
+                }`}
+
+              />
+              {errors.totalpass && (
+                <p className="mt-1 text-sm text-red-600">{errors.totalpass}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 shadow-lg hover:shadow-xl"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+              Enviar
+            </button>
+          </form>
         </div>
       </main>
     </div>
