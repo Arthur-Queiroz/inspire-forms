@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: "Inspire Forms",
   description: "Formulário para registro de métricas",
   manifest: "/manifest.json",
-  themeColor: "#3b82f6",
+  themeColor: "#6441BF",
   viewport: "width=device-width, initial-scale=1, maximum-scale=1",
   icons: {
     icon: "/favicon.ico",
